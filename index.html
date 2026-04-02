@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Empeño Meneses — Compra, Vende y Empeña en CUP</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ===== TODOS TUS ESTILOS ORIGINALES ===== */
+:root {
+  --bg: #0d0d0f;
+  --bg2: #141416;
+  --bg3: #1c1c21;
+  --surface: #222228;
+  --surface2: #2a2a32;
+  --gold: #e8b84b;
+  --gold2: #f5d07a;
+  --gold-dim: #7a5e20;
+  --gold-bg: rgba(232,184,75,0.08);
+  --red: #e84b4b;
+  --green: #4be884;
+  --text: #f0ede8;
+  --text2: #a09a90;
+  --text3: #5a5450;
+  --border: rgba(232,184,75,0.12);
+  --border2: rgba(255,255,255,0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px;}
+
+/* ===== TOPBAR ===== */
+.topbar{background:var(--gold);color:var(--bg);text-align:center;padding:8px 16px;font-size:0.78rem;font-weight:500;letter-spacing:0.04em;}
+.topbar a{color:var(--bg);font-weight:700;text-decoration:none;}
+
+/* ===== NAVBAR ===== */
+nav{position:sticky;top:0;z-index:1000;background:rgba(13,13,15,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 clamp(16px,4vw,48px);}
+.nav-inner{max-width:1280px;margin:0 auto;height:64px;display:flex;align-items:center;gap:16px;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+.logo-icon{width:38px;height:38px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--text);line-height:1.1;}
+.logo-text span{color:var(--gold);display:block;font-size:0.65rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;}
+.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:0.88rem;font-weight:400;padding:8px 12px;border-radius:6px;transition:all 0.2s;white-space:nowrap;}
+.nav-links a:hover{color:var(--text);background:var(--bg3);}
+.nav-actions{display:flex;gap:8px;align-items:center;margin-left:8px;}
+.btn-cart{position:relative;background:var(--surface);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all 0.2s;}
+.btn-cart:hover{border-color:var(--gold);color:var(--gold);}
+.cart-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:var(--bg);font-size:0.6rem;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;display:none;}
+.btn-sell{background:var(--gold);color:var(--bg);border:none;padding:9px 18px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.btn-sell:hover{background:var(--gold2);transform:translateY(-1px);}
+.btn-user{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 16px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:600;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s;}
+.btn-user:hover{border-color:var(--gold);color:var(--gold);}
+.menu-toggle{display:none;background:none;border:none;color:var(--text);font-size:1.4rem;cursor:pointer;padding:4px;}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);padding:16px;z-index:999;flex-direction:column;gap:4px;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--text2);text-decoration:none;font-size:0.95rem;padding:12px 16px;border-radius:8px;transition:background 0.2s;}
+.mobile-menu a:hover{background:var(--bg3);color:var(--text);}
+
+/* ===== HERO ===== */
+.hero{position:relative;min-height:90vh;display:flex;align-items:center;overflow:hidden;padding:80px clamp(16px,4vw,48px);}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 60% 40%,rgba(232,184,75,0.12) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 10% 80%,rgba(232,184,75,0.06) 0%,transparent 60%);z-index:0;}
+.hero-bg-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border2) 1px,transparent 1px),linear-gradient(90deg,var(--border2) 1px,transparent 1px);background-size:60px 60px;z-index:0;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
+.hero-inner{max-width:1280px;margin:0 auto;width:100%;position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:var(--gold-bg);border:1px solid var(--border);padding:6px 14px;border-radius:100px;font-size:0.75rem;color:var(--gold);font-weight:500;margin-bottom:20px;}
+.hero-tag span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.1;margin-bottom:18px;}
+.hero h1 em{font-style:normal;color:var(--gold);}
+.hero-desc{color:var(--text2);font-size:1.05rem;line-height:1.7;margin-bottom:32px;max-width:480px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-primary{background:var(--gold);color:var(--bg);border:none;padding:14px 28px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,184,75,0.35);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:13px 28px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.hero-stats{display:flex;gap:32px;margin-top:40px;}
+.stat{border-left:2px solid var(--gold);padding-left:16px;}
+.stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;color:var(--text);}
+.stat-label{font-size:0.78rem;color:var(--text2);margin-top:2px;}
+.hero-visual{display:flex;flex-direction:column;gap:16px;}
+.featured-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;cursor:pointer;}
+.featured-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,0.6);}
+.feat-img{height:220px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;}
+.feat-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--bg);font-size:0.65rem;font-weight:700;padding:4px 10px;border-radius:100px;font-family:'Syne',sans-serif;}
+.feat-info{padding:16px;}
+.feat-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:4px;}
+.feat-price{color:var(--gold);font-weight:700;font-size:1.1rem;}
+.feat-old{color:var(--text3);text-decoration:line-through;font-size:0.82rem;margin-left:8px;}
+.hero-mini-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mini-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;display:flex;align-items:center;gap:12px;}
+.mini-icon{font-size:1.6rem;}
+.mini-name{font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.mini-price{font-size:0.78rem;color:var(--gold);}
+
+/* ===== SECTION HEADERS ===== */
+section{padding:80px clamp(16px,4vw,48px);}
+.section-inner{max-width:1280px;margin:0 auto;}
+.sec-label{font-size:0.72rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.sec-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:12px;}
+.sec-desc{color:var(--text2);font-size:1rem;max-width:560px;line-height:1.7;margin-bottom:40px;}
+
+/* ===== SERVICES ===== */
+#servicios{background:var(--bg2);}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}
+.service-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:28px;transition:all 0.3s;position:relative;overflow:hidden;}
+.service-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(232,184,75,0.05),transparent);opacity:0;transition:opacity 0.3s;}
+.service-card:hover{border-color:var(--border);transform:translateY(-4px);}
+.service-card:hover::before{opacity:1;}
+.svc-icon{font-size:2.2rem;margin-bottom:16px;}
+.svc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:8px;}
+.svc-desc{color:var(--text2);font-size:0.88rem;line-height:1.6;}
+.svc-tag{display:inline-block;margin-top:14px;background:var(--gold-bg);color:var(--gold);font-size:0.7rem;font-weight:600;padding:4px 10px;border-radius:100px;letter-spacing:0.05em;}
+
+/* ===== CATALOG ===== */
+.catalog-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:32px;}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-tab{background:var(--surface);border:1px solid var(--border2);color:var(--text2);padding:8px 16px;border-radius:100px;font-size:0.82rem;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.filter-tab.active,.filter-tab:hover{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600;}
+.search-bar{margin-left:auto;position:relative;}
+.search-bar input{background:var(--surface);border:1px solid var(--border2);color:var(--text);padding:9px 16px 9px 38px;border-radius:8px;font-size:0.88rem;font-family:'DM Sans',sans-serif;width:220px;outline:none;transition:border-color 0.2s;}
+.search-bar input:focus{border-color:var(--gold-dim);}
+.search-bar input::placeholder{color:var(--text3);}
+.search-bar .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:0.9rem;}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+.product-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;transition:all 0.3s;cursor:pointer;position:relative;}
+.product-card:hover{border-color:var(--border);transform:translateY(-4px);box-shadow:var(--shadow);}
+.prod-img{height:200px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative;overflow:hidden;}
+.prod-img img{width:100%;height:100%;object-fit:cover;}
+.prod-img-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;}
+.product-card:hover .prod-img-overlay{opacity:1;}
+.prod-quick-add{background:var(--gold);color:var(--bg);border:none;padding:10px 22px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
+.prod-status{position:absolute;top:10px;left:10px;font-size:0.65rem;font-weight:700;padding:4px 10px;border-radius:100px;font-family:'Syne',sans-serif;}
+.status-disponible{background:#1a3a2a;color:var(--green);}
+.status-oferta{background:#3a2a1a;color:var(--gold);}
+.status-reservado{background:#3a1a1a;color:var(--red);}
+.prod-wish{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.6);border:none;color:var(--text2);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.prod-wish:hover,.prod-wish.active{color:#ff6b6b;background:rgba(255,107,107,0.15);}
+.prod-info{padding:16px;}
+.prod-cat{font-size:0.7rem;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.prod-name{font-family:'Syne',sans-serif;font-weight:700;font-size:0.98rem;margin-bottom:8px;line-height:1.3;}
+.prod-desc{font-size:0.8rem;color:var(--text2);line-height:1.5;margin-bottom:12px;}
+.prod-footer{display:flex;align-items:center;justify-content:space-between;}
+.prod-price{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--gold);}
+.prod-old{font-size:0.75rem;color:var(--text3);text-decoration:line-through;display:block;}
+.btn-add{background:var(--gold);color:var(--bg);border:none;width:34px;height:34px;border-radius:6px;font-size:1rem;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-add:hover{background:var(--gold2);transform:scale(1.05);}
+.prod-condition{display:flex;gap:4px;align-items:center;margin-bottom:8px;}
+.cond-star{color:var(--gold);font-size:0.8rem;}
+.cond-label{font-size:0.75rem;color:var(--text2);}
+
+/* ===== HOW IT WORKS ===== */
+#como-funciona{background:var(--bg2);}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;position:relative;}
+.steps-grid::before{content:'';position:absolute;top:40px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--gold-dim),var(--border),transparent);z-index:0;}
+.step{text-align:center;padding:20px;position:relative;z-index:1;}
+.step-num{width:60px;height:60px;border-radius:50%;background:var(--bg3);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--gold);margin:0 auto 20px;}
+.step-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:8px;}
+.step-desc{color:var(--text2);font-size:0.82rem;line-height:1.6;}
+
+/* ===== SELL FORM ===== */
+#vender{background:var(--bg);}
+.sell-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.sell-info h3{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;margin-bottom:16px;}
+.sell-info p{color:var(--text2);line-height:1.7;margin-bottom:20px;}
+.sell-perks{display:flex;flex-direction:column;gap:12px;}
+.perk{display:flex;align-items:center;gap:12px;font-size:0.9rem;}
+.perk-icon{width:32px;height:32px;background:var(--gold-bg);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;}
+.sell-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:32px;}
+.form-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:24px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.78rem;font-weight:500;color:var(--text2);margin-bottom:6px;letter-spacing:0.04em;}
+.form-control{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:11px 14px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+.form-control:focus{border-color:var(--gold-dim);}
+.form-control::placeholder{color:var(--text3);}
+select.form-control{cursor:pointer;}
+.form-control option{background:var(--bg3);}
+textarea.form-control{resize:vertical;min-height:90px;}
+.img-upload{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;transition:border-color 0.2s;}
+.img-upload:hover{border-color:var(--gold-dim);}
+.img-upload-icon{font-size:1.8rem;margin-bottom:8px;}
+.img-upload p{font-size:0.82rem;color:var(--text2);}
+.img-upload span{color:var(--gold);font-size:0.78rem;}
+.form-submit{width:100%;margin-top:4px;}
+.form-note{font-size:0.75rem;color:var(--text3);text-align:center;margin-top:10px;}
+
+/* ===== TRUST ===== */
+.trust-bar{background:var(--bg3);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);padding:28px clamp(16px,4vw,48px);}
+.trust-inner{max-width:1280px;margin:0 auto;display:flex;gap:32px;flex-wrap:wrap;align-items:center;justify-content:space-around;}
+.trust-item{display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--text2);}
+.trust-item .ti{font-size:1.3rem;}
+
+/* ===== FAQ ===== */
+#faq{background:var(--bg2);}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.faq-item{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);overflow:hidden;}
+.faq-q{width:100%;background:none;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.92rem;font-weight:500;padding:18px 20px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background 0.2s;}
+.faq-q:hover{background:var(--surface2);}
+.faq-q.open{color:var(--gold);}
+.faq-arr{font-size:0.75rem;color:var(--text3);transition:transform 0.3s;flex-shrink:0;}
+.faq-q.open .faq-arr{transform:rotate(180deg);color:var(--gold);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.faq-a.open{max-height:300px;}
+.faq-a-inner{padding:0 20px 18px;color:var(--text2);font-size:0.87rem;line-height:1.7;}
+
+/* ===== TESTIMONIALS ===== */
+#testimonios{background:var(--bg);}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+.testi-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;}
+.testi-stars{color:var(--gold);font-size:0.9rem;margin-bottom:12px;}
+.testi-text{color:var(--text2);font-size:0.9rem;line-height:1.7;font-style:italic;margin-bottom:16px;}
+.testi-author{display:flex;align-items:center;gap:10px;}
+.testi-avatar{width:36px;height:36px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.testi-name{font-weight:600;font-size:0.88rem;}
+.testi-sub{font-size:0.75rem;color:var(--text3);}
+
+/* ===== CONTACT ===== */
+#contacto{background:var(--bg2);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.contact-info h3{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;margin-bottom:12px;}
+.contact-info p{color:var(--text2);line-height:1.7;margin-bottom:24px;}
+.contact-links{display:flex;flex-direction:column;gap:12px;}
+.contact-link{display:flex;align-items:center;gap:12px;color:var(--text2);text-decoration:none;font-size:0.9rem;padding:14px 18px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);transition:all 0.2s;}
+.contact-link:hover{border-color:var(--gold);color:var(--gold);}
+.contact-link .cl-icon{font-size:1.1rem;}
+.wa-cta-box{background:linear-gradient(135deg,rgba(37,211,102,0.12),rgba(37,211,102,0.05));border:1px solid rgba(37,211,102,0.25);border-radius:var(--radius);padding:32px;text-align:center;}
+.wa-cta-box h4{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:8px;}
+.wa-cta-box p{color:var(--text2);font-size:0.88rem;margin-bottom:20px;line-height:1.6;}
+.btn-wa{display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#fff;border:none;padding:14px 28px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;text-decoration:none;transition:all 0.2s;}
+.btn-wa:hover{background:#1ebe5a;transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,211,102,0.35);}
+
+/* ===== FOOTER ===== */
+footer{background:var(--bg3);border-top:1px solid var(--border2);padding:48px clamp(16px,4vw,48px) 24px;}
+.footer-inner{max-width:1280px;margin:0 auto;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-brand .logo-text{font-size:1.2rem;}
+.footer-desc{color:var(--text2);font-size:0.85rem;line-height:1.7;margin-top:12px;max-width:260px;}
+.footer-col h5{font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-bottom:16px;}
+.footer-col a{display:block;color:var(--text3);text-decoration:none;font-size:0.85rem;margin-bottom:8px;transition:color 0.2s;}
+.footer-col a:hover{color:var(--gold);}
+.footer-bottom{border-top:1px solid var(--border2);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-bottom p{color:var(--text3);font-size:0.78rem;}
+
+/* ===== CART DRAWER ===== */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2000;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(4px);}
+.cart-overlay.open{opacity:1;pointer-events:all;}
+.cart-drawer{position:fixed;top:0;right:-420px;width:min(420px,100vw);height:100vh;background:var(--bg2);border-left:1px solid var(--border);z-index:2001;display:flex;flex-direction:column;transition:right 0.35s cubic-bezier(0.4,0,0.2,1);}
+.cart-overlay.open .cart-drawer{right:0;}
+.cart-head{padding:20px 24px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;}
+.cart-head h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;}
+.cart-close{background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer;transition:color 0.2s;line-height:1;}
+.cart-close:hover{color:var(--red);}
+.cart-body{flex:1;overflow-y:auto;padding:20px 24px;}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--text2);}
+.cart-empty-icon{font-size:3rem;margin-bottom:16px;}
+.cart-empty p{font-size:0.92rem;line-height:1.6;}
+.cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border2);}
+.ci-img{width:64px;height:64px;background:var(--bg3);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.ci-img img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+.ci-info{flex:1;}
+.ci-name{font-family:'Syne',sans-serif;font-weight:600;font-size:0.88rem;margin-bottom:4px;}
+.ci-price{color:var(--gold);font-weight:700;font-size:0.9rem;}
+.ci-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:0.9rem;margin-top:4px;transition:color 0.2s;}
+.ci-remove:hover{color:var(--red);}
+.ci-qty{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.ci-qty button{background:var(--surface);border:1px solid var(--border2);color:var(--text);width:24px;height:24px;border-radius:4px;cursor:pointer;font-size:0.85rem;transition:all 0.2s;}
+.ci-qty button:hover{border-color:var(--gold);color:var(--gold);}
+.ci-qty span{font-size:0.85rem;min-width:20px;text-align:center;}
+.cart-foot{padding:20px 24px;border-top:1px solid var(--border2);}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.cart-total-label{color:var(--text2);font-size:0.9rem;}
+.cart-total-val{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--gold);}
+.btn-checkout{width:100%;background:#25D366;color:#fff;border:none;padding:15px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;}
+.btn-checkout:hover{background:#1ebe5a;transform:translateY(-1px);}
+.cart-note{font-size:0.75rem;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;}
+
+/* ===== PRODUCT MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:3000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;padding:20px;backdrop-filter:blur(6px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);width:min(680px,100%);max-height:90vh;overflow-y:auto;position:relative;}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;z-index:1;}
+.modal-close:hover{border-color:var(--red);color:var(--red);}
+.modal-img{height:280px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:5rem;border-radius:var(--radius) var(--radius) 0 0;}
+.modal-img img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+.modal-body{padding:28px;}
+.modal-cat{font-size:0.72rem;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;}
+.modal-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:12px;}
+.modal-desc{color:var(--text2);font-size:0.92rem;line-height:1.7;margin-bottom:20px;}
+.modal-price-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.modal-price{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;color:var(--gold);}
+.modal-old{color:var(--text3);text-decoration:line-through;font-size:1rem;}
+.modal-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;}
+.detail-item{background:var(--bg3);border-radius:6px;padding:10px 14px;}
+.detail-label{font-size:0.7rem;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.06em;}
+.detail-val{font-size:0.88rem;font-weight:500;}
+.modal-actions{display:flex;gap:12px;}
+.modal-actions .btn-primary{flex:1;}
+
+/* ===== ADMIN ===== */
+.admin-trigger{position:fixed;bottom:80px;right:24px;background:var(--surface);border:1px solid var(--border);color:var(--text2);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all 0.2s;z-index:900;}
+.admin-trigger:hover{border-color:var(--gold);color:var(--gold);}
+.wa-fab{position:fixed;bottom:24px;right:24px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;text-decoration:none;z-index:900;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:all 0.2s;animation:wap 2s infinite;}
+.wa-fab:hover{transform:scale(1.1);}
+@keyframes wap{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,0.4);}50%{box-shadow:0 4px 32px rgba(37,211,102,0.7),0 0 0 8px rgba(37,211,102,0.12);}}
+
+/* ===== ADMIN PANEL ===== */
+.adm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:5000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px;}
+.adm-overlay.open{display:flex;}
+.adm-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);width:min(860px,100%);max-height:90vh;overflow-y:auto;font-family:'DM Sans',sans-serif;}
+.adm-head{padding:20px 28px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1;}
+.adm-head h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--gold);}
+.adm-close{background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer;transition:color 0.2s;line-height:1;}
+.adm-close:hover{color:var(--red);}
+.adm-login,.adm-main{padding:28px;}
+.adm-login h4{font-size:0.85rem;color:var(--text2);margin-bottom:16px;font-family:'Syne',sans-serif;font-weight:600;letter-spacing:0.05em;}
+.adm-tabs{display:flex;gap:0;border-bottom:1px solid var(--border2);margin-bottom:24px;flex-wrap:wrap;}
+.adm-tab{background:none;border:none;color:var(--text2);font-family:'Syne',sans-serif;font-weight:600;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;padding:12px 20px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;}
+.adm-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.adm-input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:11px 14px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;margin-bottom:12px;}
+.adm-input:focus{border-color:var(--gold-dim);}
+.adm-btn{background:var(--gold);color:var(--bg);border:none;padding:11px 24px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;transition:background 0.2s;}
+.adm-btn:hover{background:var(--gold2);}
+.adm-btn-full{width:100%;}
+.adm-err{color:var(--red);font-size:0.82rem;margin-top:-6px;margin-bottom:12px;display:none;}
+.adm-ok{color:var(--green);font-size:0.82rem;display:none;}
+.pending-list,.users-list{display:flex;flex-direction:column;gap:12px;}
+.pending-card,.user-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:18px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+.pc-info,.user-info{flex:1;}
+.pc-name,.user-name{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:4px;}
+.pc-meta,.user-meta{font-size:0.78rem;color:var(--text2);line-height:1.6;}
+.pc-badge,.user-badge{font-size:0.65rem;font-weight:700;padding:3px 10px;border-radius:100px;background:rgba(232,184,75,0.15);color:var(--gold);margin-bottom:8px;display:inline-block;}
+.pc-actions,.user-actions{display:flex;gap:8px;flex-shrink:0;}
+.btn-approve{background:#1a3a2a;border:1px solid #4be884;color:var(--green);padding:7px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;}
+.btn-reject{background:#3a1a1a;border:1px solid var(--red);color:var(--red);padding:7px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;}
+.btn-ban{background:#3a2a1a;border:1px solid var(--gold);color:var(--gold);padding:7px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;}
+.btn-delete-user{background:#3a1a1a;border:1px solid var(--red);color:var(--red);padding:7px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;}
+.active-list{display:flex;flex-direction:column;gap:10px;}
+.active-item{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:16px;display:flex;align-items:center;gap:14px;}
+.ai-icon{font-size:1.8rem;flex-shrink:0;}
+.ai-icon img{width:40px;height:40px;object-fit:cover;border-radius:6px;}
+.ai-info{flex:1;}
+.ai-name{font-family:'Syne',sans-serif;font-weight:600;font-size:0.88rem;}
+.ai-price{color:var(--gold);font-size:0.82rem;font-weight:700;}
+.ai-cat{color:var(--text3);font-size:0.75rem;}
+.btn-delete{background:none;border:1px solid var(--border2);color:var(--text3);padding:6px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;}
+.btn-delete:hover{border-color:var(--red);color:var(--red);}
+.adm-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.adm-form-group{margin-bottom:0;}
+.adm-form-group label{display:block;font-size:0.75rem;color:var(--text2);margin-bottom:5px;font-weight:500;}
+.adm-textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.88rem;resize:vertical;min-height:80px;outline:none;margin-bottom:12px;}
+.empty-state{text-align:center;padding:40px;color:var(--text2);font-size:0.9rem;}
+.empty-state .es-icon{font-size:2.5rem;margin-bottom:12px;}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 22px;border-radius:8px;font-size:0.88rem;z-index:9999;opacity:0;transition:all 0.3s;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:40px;}
+  .hero-visual{display:none;}
+  .sell-grid{grid-template-columns:1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .faq-grid{grid-template-columns:1fr;}
+  .steps-grid::before{display:none;}
+  .nav-links{display:none;}
+  .menu-toggle{display:block;}
+}
+@media(max-width:600px){
+  .hero-stats{gap:20px;}
+  .form-row{grid-template-columns:1fr;}
+  .modal-details{grid-template-columns:1fr;}
+  .adm-form-grid{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr;}
+  .trust-inner{flex-direction:column;gap:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">🔥 ¡Nuevos productos cada semana! &nbsp;|&nbsp; <a href="https://wa.me/5355483286" target="_blank">Escríbenos por WhatsApp</a> y reserva antes de que se agote</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">💍</div>
+      <div class="logo-text">Tu Empeño<span>Meneses · Yaguajay</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#como-funciona">¿Cómo funciona?</a>
+      <a href="#vender">Vender / Empeñar</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-cart" onclick="openCart()" title="Carrito">
+        🛒
+        <span class="cart-badge" id="cart-badge">0</span>
+      </button>
+      <button class="btn-sell" onclick="scrollToSell()">+ Publicar producto</button>
+      <button class="btn-user" id="authBtn" onclick="openAuthModal()">👤 Mi cuenta</button>
+      <button class="menu-toggle" onclick="toggleMobile()">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#catalogo" onclick="closeMobile()">Catálogo</a>
+  <a href="#servicios" onclick="closeMobile()">Servicios</a>
+  <a href="#como-funciona" onclick="closeMobile()">¿Cómo funciona?</a>
+  <a href="#vender" onclick="closeMobile()">Vender / Empeñar</a>
+  <a href="#faq" onclick="closeMobile()">Preguntas</a>
+  <a href="#contacto" onclick="closeMobile()">Contacto</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-bg-grid"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag"><span></span>Meneses, Yaguajay · Abierto ahora</div>
+      <h1>Compra, Vende<br>y <em>Empeña</em><br>con confianza</h1>
+      <p class="hero-desc">La tienda de empeño y segunda mano de confianza en Meneses. Encuentra joyas, electrónicos, ropa y más a precios increíbles. Vende lo que ya no usas hoy mismo.</p>
+      <div class="hero-btns">
+        <a href="#catalogo" class="btn-primary">Ver Catálogo</a>
+        <a href="#vender" class="btn-outline">Empeñar / Vender</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num" id="count-products">0</div><div class="stat-label">Productos disponibles</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Confianza garantizada</div></div>
+        <div class="stat"><div class="stat-num">+5 años</div><div class="stat-label">De experiencia</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="featured-card" onclick="openProductModal(featuredProducts[0])">
+        <div class="feat-img">💍<div class="feat-badge">Destacado</div></div>
+        <div class="feat-info">
+          <div class="feat-name">Anillo de Oro 18k</div>
+          <div><span class="feat-price">$85 CUP</span><span class="feat-old">$120</span></div>
+        </div>
+      </div>
+      <div class="hero-mini-cards">
+        <div class="mini-card"><span class="mini-icon">📱</span><div><div class="mini-name">iPhone 11</div><div class="mini-price">$180 CUP</div></div></div>
+        <div class="mini-card"><span class="mini-icon">⌚</span><div><div class="mini-name">Reloj Casio</div><div class="mini-price">$35 CUP</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item"><span class="ti">✅</span> Productos verificados</div>
+    <div class="trust-item"><span class="ti">💬</span> Atención por WhatsApp</div>
+    <div class="trust-item"><span class="ti">🔒</span> Transacciones seguras</div>
+    <div class="trust-item"><span class="ti">🚚</span> Entrega en Meneses y alrededores</div>
+    <div class="trust-item"><span class="ti">💰</span> Mejores precios garantizados</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="servicios">
+  <div class="section-inner">
+    <p class="sec-label">¿Qué hacemos?</p>
+    <h2 class="sec-title">Nuestros Servicios</h2>
+    <p class="sec-desc">Ofrecemos múltiples formas de hacer negocio de manera rápida, segura y transparente.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="svc-icon">💍</div>
+        <div class="svc-title">Empeño</div>
+        <div class="svc-desc">Deja tu artículo de valor como garantía y recibe dinero en efectivo de forma inmediata. Plazo flexible para recuperar tu bien.</div>
+        <span class="svc-tag">Dinero rápido</span>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon">🛒</div>
+        <div class="svc-title">Compra-Venta</div>
+        <div class="svc-desc">Vendemos artículos de segunda mano seleccionados y verificados. Desde electrónicos hasta joyas y ropa de calidad.</div>
+        <span class="svc-tag">Mejores precios</span>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon">📦</div>
+        <div class="svc-title">Consignación</div>
+        <div class="svc-desc">Publica tu artículo en nuestra tienda. Lo vendemos por ti y te pagamos cuando se concrete la transacción.</div>
+        <span class="svc-tag">Sin riesgo</span>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon">🔍</div>
+        <div class="svc-title">Búsqueda de artículos</div>
+        <div class="svc-desc">¿Buscas algo específico? Cuéntanos y te avisamos cuando lo tengamos disponible. Servicio personalizado.</div>
+        <span class="svc-tag">A pedido</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section id="catalogo">
+  <div class="section-inner">
+    <p class="sec-label">Disponible ahora</p>
+    <h2 class="sec-title">Catálogo de Productos</h2>
+    <div class="catalog-controls">
+      <div class="filter-tabs" id="filter-tabs">
+        <button class="filter-tab active" onclick="filterCat('todos',this)">Todos</button>
+        <button class="filter-tab" onclick="filterCat('joyeria',this)">💍 Joyería</button>
+        <button class="filter-tab" onclick="filterCat('electronica',this)">📱 Electrónica</button>
+        <button class="filter-tab" onclick="filterCat('ropa',this)">👗 Ropa</button>
+        <button class="filter-tab" onclick="filterCat('hogar',this)">🏠 Hogar</button>
+        <button class="filter-tab" onclick="filterCat('otros',this)">📦 Otros</button>
+      </div>
+      <div class="search-bar">
+        <span class="si">🔍</span>
+        <input type="text" id="search-input" placeholder="Buscar productos..." oninput="searchProducts()">
+      </div>
+    </div>
+    <div class="products-grid" id="products-grid">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="como-funciona">
+  <div class="section-inner">
+    <p class="sec-label">Simple y rápido</p>
+    <h2 class="sec-title">¿Cómo funciona?</h2>
+    <p class="sec-desc" style="margin-bottom:48px;">Comprar o vender en Tu Empeño Meneses es un proceso sencillo y transparente.</p>
+    <div style="margin-bottom:60px;">
+      <p class="sec-label" style="margin-bottom:16px;">Para comprar</p>
+      <div class="steps-grid">
+        <div class="step"><div class="step-num">1</div><div class="step-title">Explora el catálogo</div><div class="step-desc">Navega por nuestros productos disponibles, filtra por categoría o busca lo que necesitas.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-title">Agrega al carrito</div><div class="step-desc">Selecciona los artículos que te interesan y agrégalos a tu carrito de compras.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-title">Contacta por WhatsApp</div><div class="step-desc">Al finalizar, tu pedido se envía directamente a nuestro WhatsApp para coordinar el pago y entrega.</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-title">Recibe tu producto</div><div class="step-desc">Acordamos entrega en persona o envío dentro de Meneses y municipios cercanos.</div></div>
+      </div>
+    </div>
+    <div>
+      <p class="sec-label" style="margin-bottom:16px;">Para vender o empeñar</p>
+      <div class="steps-grid">
+        <div class="step"><div class="step-num">1</div><div class="step-title">Envía tu publicación</div><div class="step-desc">Completa el formulario con los datos del artículo que deseas vender o empeñar.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-title">Revisión del administrador</div><div class="step-desc">Nuestro equipo revisa la publicación para garantizar calidad y transparencia.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-title">Aprobación y publicación</div><div class="step-desc">Una vez aprobado, tu artículo aparece en el catálogo visible para todos los compradores.</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-title">Cobra tu dinero</div><div class="step-desc">Cuando se vende, coordinamos el pago contigo. ¡Así de simple!</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SELL FORM -->
+<section id="vender">
+  <div class="section-inner">
+    <div class="sell-grid">
+      <div class="sell-info">
+        <p class="sec-label">Vende o empeña</p>
+        <h3>¿Tienes algo que ya no usas?</h3>
+        <p>Convierte ese artículo en dinero rápido. Publicamos tu producto en nuestra tienda y miles de personas lo verán. Sin complicaciones, sin riesgos.</p>
+        <div class="sell-perks">
+          <div class="perk"><div class="perk-icon">⚡</div><span>Publicación aprobada en menos de 24h</span></div>
+          <div class="perk"><div class="perk-icon">🔍</div><span>Tus productos vistos por compradores locales</span></div>
+          <div class="perk"><div class="perk-icon">💬</div><span>Te avisamos cuando haya interesados</span></div>
+          <div class="perk"><div class="perk-icon">✅</div><span>Sin coste para publicar</span></div>
+          <div class="perk"><div class="perk-icon">🔒</div><span>Privacidad y seguridad garantizadas</span></div>
+        </div>
+      </div>
+      <div class="sell-form">
+        <div class="form-title">📦 Enviar mi artículo</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre del artículo *</label>
+            <input class="form-control" id="sell-name" placeholder="Ej: iPhone 12 Pro">
+          </div>
+          <div class="form-group">
+            <label>Categoría *</label>
+            <select class="form-control" id="sell-cat">
+              <option value="">Seleccionar...</option>
+              <option value="joyeria">💍 Joyería</option>
+              <option value="electronica">📱 Electrónica</option>
+              <option value="ropa">👗 Ropa y accesorios</option>
+              <option value="hogar">🏠 Hogar</option>
+              <option value="otros">📦 Otros</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Precio deseado (CUP) *</label>
+            <input class="form-control" id="sell-price" type="number" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>Condición *</label>
+            <select class="form-control" id="sell-condition">
+              <option value="">Seleccionar...</option>
+              <option>Como nuevo</option>
+              <option>Muy bueno</option>
+              <option>Bueno</option>
+              <option>Aceptable</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Descripción del artículo *</label>
+          <textarea class="form-control" id="sell-desc" placeholder="Describe el artículo: características, estado, accesorios incluidos..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Tu nombre / WhatsApp (para contactarte)</label>
+          <input class="form-control" id="sell-contact" placeholder="Ej: Ana — +5355123456">
+        </div>
+        <div class="form-group">
+          <label>Tipo de operación *</label>
+          <select class="form-control" id="sell-type">
+            <option value="">Seleccionar...</option>
+            <option>Venta directa</option>
+            <option>Consignación</option>
+            <option>Empeño</option>
+          </select>
+        </div>
+        <div class="img-upload" onclick="document.getElementById('sell-img').click()">
+          <div class="img-upload-icon">📸</div>
+          <p>Adjuntar foto del artículo</p>
+          <span id="img-name">Click para seleccionar imagen</span>
+          <input type="file" id="sell-img" accept="image/*" style="display:none" onchange="handleImgSelect(this)">
+        </div>
+        <button class="btn-primary form-submit" onclick="submitSellForm()" style="margin-top:16px;">Enviar para revisión →</button>
+        <p class="form-note">⏱ Tu publicación será revisada y aprobada por el administrador antes de aparecer en el catálogo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonios" style="background:var(--bg);">
+  <div class="section-inner">
+    <p class="sec-label">Lo que dicen</p>
+    <h2 class="sec-title">Clientes satisfechos</h2>
+    <p class="sec-desc">Más de 5 años sirviendo a la comunidad de Meneses y municipios cercanos.</p>
+    <div class="testi-grid">
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Vendí mi teléfono en menos de 2 días. El proceso fue muy sencillo y me pagaron un precio justo. Totalmente recomendado."</p><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">María González</div><div class="testi-sub">Meneses, Yaguajay</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Encontré un anillo precioso para mi esposa a la mitad de precio. Todo verificado y con garantía de autenticidad. Excelente servicio."</p><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Carlos Rodríguez</div><div class="testi-sub">Yaguajay</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Necesitaba dinero urgente y el empeño fue muy rápido. Me trataron con respeto y el plazo fue muy flexible. Volveré sin duda."</p><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Lisette Pérez</div><div class="testi-sub">Mayajigua</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-inner">
+    <p class="sec-label">Dudas frecuentes</p>
+    <h2 class="sec-title">Preguntas frecuentes</h2>
+    <p class="sec-desc">Resolvemos las preguntas más comunes sobre nuestros servicios.</p>
+    <div class="faq-grid" id="faq-container"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contacto">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p class="sec-label">Estamos aquí</p>
+        <h3>Contáctanos cuando quieras</h3>
+        <p>Estamos disponibles por WhatsApp todos los días. Responde rápido y con gusto te atendemos.</p>
+        <div class="contact-links">
+          <a href="https://wa.me/5355483286" target="_blank" class="contact-link"><span class="cl-icon">💬</span><div><div style="font-weight:600;">WhatsApp</div><div style="font-size:0.78rem;color:var(--text3);">+53 55 483 286</div></div></a>
+          <div class="contact-link"><span class="cl-icon">📍</span><div><div style="font-weight:600;">Ubicación</div><div style="font-size:0.78rem;color:var(--text3);">Meneses, Yaguajay, Cuba</div></div></div>
+          <div class="contact-link"><span class="cl-icon">🕐</span><div><div style="font-weight:600;">Horario</div><div style="font-size:0.78rem;color:var(--text3);">Lun–Sáb: 8am – 8pm · Dom: 9am – 2pm</div></div></div>
+        </div>
+      </div>
+      <div class="wa-cta-box">
+        <div style="font-size:2.5rem;margin-bottom:12px;">💬</div>
+        <h4>¿Tienes alguna pregunta?</h4>
+        <p>Escríbenos directamente por WhatsApp. Respondemos en minutos. Somos personas reales.</p>
+        <a href="https://wa.me/5355483286?text=Hola!%20Vi%20su%20tienda%20Tu%20Empe%C3%B1o%20Meneses%20y%20tengo%20una%20pregunta." target="_blank" class="btn-wa">
+          <span>💬</span> Escribir ahora
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="logo" style="margin-bottom:12px;">
+          <div class="logo-icon">💍</div>
+          <div class="logo-text">Tu Empeño<span>Meneses · Yaguajay</span></div>
+        </div>
+        <p class="footer-desc">La tienda de empeño y segunda mano de confianza en Meneses. Compramos, vendemos y empeñamos con honestidad.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Navegar</h5>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#como-funciona">¿Cómo funciona?</a>
+        <a href="#vender">Vender / Empeñar</a>
+      </div>
+      <div class="footer-col">
+        <h5>Categorías</h5>
+        <a href="#catalogo" onclick="filterCat('joyeria')">💍 Joyería</a>
+        <a href="#catalogo" onclick="filterCat('electronica')">📱 Electrónica</a>
+        <a href="#catalogo" onclick="filterCat('ropa')">👗 Ropa</a>
+        <a href="#catalogo" onclick="filterCat('hogar')">🏠 Hogar</a>
+      </div>
+      <div class="footer-col">
+        <h5>Contacto</h5>
+        <a href="https://wa.me/5355483286" target="_blank">WhatsApp</a>
+        <a href="#contacto">Ubicación</a>
+        <a href="#faq">Preguntas frecuentes</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Tu Empeño Meneses · Meneses, Yaguajay, Cuba</p>
+      <p>Hecho con ❤️ para la comunidad</p>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING BUTTONS -->
+<button class="admin-trigger" onclick="openAdmin()" title="Panel de administración">⚙️</button>
+<a href="https://wa.me/5355483286" target="_blank" class="wa-fab" title="WhatsApp">💬</a>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cart-overlay" onclick="handleCartOverlayClick(event)">
+  <div class="cart-drawer">
+    <div class="cart-head">
+      <h3>🛒 Mi carrito</h3>
+      <button class="cart-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-body" id="cart-body"></div>
+    <div class="cart-foot" id="cart-foot" style="display:none;">
+      <div class="cart-total-row">
+        <span class="cart-total-label">Total estimado</span>
+        <span class="cart-total-val" id="cart-total">$0</span>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">💬 Comprar por WhatsApp</button>
+      <p class="cart-note">Al continuar serás redirigido a WhatsApp para coordinar pago y entrega con nosotros.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleModalClick(event)">
+  <div class="modal" id="product-modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- MODAL DE AUTENTICACIÓN -->
+<div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+  <div class="modal" style="max-width:450px;">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div id="authModalContent"></div>
+  </div>
+</div>
+
+<!-- ADMIN OVERLAY -->
+<div class="adm-overlay" id="adm-overlay">
+  <div class="adm-panel">
+    <div class="adm-head">
+      <h3>⚙ Panel de Administración</h3>
+      <button class="adm-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div id="adm-login">
+      <h4>Acceso restringido</h4>
+      <input class="adm-input" type="password" id="adm-pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')verifyAdmin()">
+      <button class="adm-btn adm-btn-full" onclick="verifyAdmin()">Ingresar</button>
+      <p class="adm-err" id="adm-err">Contraseña incorrecta.</p>
+    </div>
+    <div id="adm-main" style="display:none;">
+      <div style="padding:0 28px;">
+        <div class="adm-tabs">
+          <button class="adm-tab active" onclick="admTab('tab-users',this)">👥 Usuarios</button>
+          <button class="adm-tab" onclick="admTab('tab-pending',this)">Pendientes <span id="pending-count-badge"></span></button>
+          <button class="adm-tab" onclick="admTab('tab-products',this)">Productos activos</button>
+          <button class="adm-tab" onclick="admTab('tab-add',this)">+ Añadir producto</button>
+        </div>
+      </div>
+      <div class="tab-pane active" id="tab-users" style="padding:0 28px 28px;">
+        <div class="users-list" id="users-list"></div>
+      </div>
+      <div class="tab-pane" id="tab-pending" style="padding:0 28px 28px;">
+        <div class="pending-list" id="pending-list"></div>
+      </div>
+      <div class="tab-pane" id="tab-products" style="padding:0 28px 28px;">
+        <div class="active-list" id="active-list"></div>
+      </div>
+      <div class="tab-pane" id="tab-add" style="padding:0 28px 28px;">
+        <div class="adm-form-grid" style="margin-bottom:0;">
+          <div class="adm-form-group"><label>Nombre *</label><input class="adm-input" id="ap-name" placeholder="Nombre del producto" style="margin-bottom:0;"></div>
+          <div class="adm-form-group"><label>Precio CUP *</label><input class="adm-input" id="ap-price" type="number" placeholder="0.00" style="margin-bottom:0;"></div>
+        </div>
+        <div class="adm-form-grid" style="margin-top:12px;margin-bottom:0;">
+          <div class="adm-form-group"><label>Categoría *</label><select class="adm-input" id="ap-cat" style="margin-bottom:0;"><option value="">Seleccionar</option><option value="joyeria">💍 Joyería</option><option value="electronica">📱 Electrónica</option><option value="ropa">👗 Ropa</option><option value="hogar">🏠 Hogar</option><option value="otros">📦 Otros</option></select></div>
+          <div class="adm-form-group"><label>Condición</label><select class="adm-input" id="ap-cond" style="margin-bottom:0;"><option>Como nuevo</option><option>Muy bueno</option><option>Bueno</option><option>Aceptable</option></select></div>
+        </div>
+        <div style="margin-top:12px;"><label style="display:block;font-size:0.75rem;color:var(--text2);margin-bottom:5px;">Descripción</label><textarea class="adm-textarea" id="ap-desc" placeholder="Descripción del producto..."></textarea></div>
+        <div class="adm-form-grid" style="margin-bottom:0;">
+          <div class="adm-form-group"><label>Emoji / ícono (o URL de imagen)</label><input class="adm-input" id="ap-icon" placeholder="💍 o https://..." style="margin-bottom:0;"></div>
+          <div class="adm-form-group"><label>Precio original (tachado)</label><input class="adm-input" id="ap-old" type="number" placeholder="0.00" style="margin-bottom:0;"></div>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="adm-btn" onclick="adminAddProduct()">Publicar producto</button>
+          <span class="adm-ok" id="ok-add" style="margin-left:12px;">✓ Publicado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== CONFIGURACIÓN DE SUPABASE (TUS DATOS) ==========
+const SUPABASE_URL = 'https://rtkmyfjlscnpewmrcchs.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_lkB7GTpSKzaFg6NdKfnxpQ_Z958Kjb6';
+// ============================================================
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ========== VARIABLES GLOBALES ==========
+let currentUser = null;
+let products = [];
+let pendingProducts = [];
+let cart = JSON.parse(localStorage.getItem('tem_cart') || '[]');
+let currentCat = 'todos';
+let featuredProducts = [];
+let tempImageFile = null;
+
+// ========== FUNCIONES AUXILIARES ==========
+function toast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+async function loadSession() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    currentUser = session.user;
+    const { data: profile } = await supabase.from('profiles').select('banned').eq('id', currentUser.id).single();
+    if (profile && profile.banned) {
+      await supabase.auth.signOut();
+      currentUser = null;
+      toast('⛔ Usuario baneado, contacta al administrador');
+    }
+  }
+  updateUI();
+}
+
+async function fetchProducts() {
+  const { data, error } = await supabase.from('products').select('*');
+  if (error) { console.error(error); return; }
+  products = data;
+  featuredProducts = products.slice(0, 3);
+  renderProducts(applyFiltersGetList());
+  document.getElementById('count-products').innerText = products.length;
+}
+
+function subscribeToProducts() {
+  supabase.channel('public:products')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => {
+      fetchProducts();
+    })
+    .subscribe();
+}
+
+async function fetchPending() {
+  const { data, error } = await supabase.from('pending_products').select('*');
+  if (!error) pendingProducts = data;
+  renderAdminPending();
+}
+
+// ========== REGISTRO / LOGIN ==========
+async function register() {
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const username = document.getElementById('regUser').value.trim();
+  if (!email || !pass || !username) { toast('Completa todos los campos'); return; }
+  const { data, error } = await supabase.auth.signUp({ email, password: pass });
+  if (error) { toast(error.message); return; }
+  if (data.user) {
+    await supabase.from('profiles').upsert({ id: data.user.id, username, email, role: 'user', banned: false });
+  }
+  toast('✅ Registro exitoso. Revisa tu email para confirmar.');
+  closeAuthModal();
+}
+
+async function login() {
+  const email = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+  if (error) { toast('Credenciales incorrectas'); return; }
+  currentUser = data.user;
+  const { data: profile } = await supabase.from('profiles').select('banned').eq('id', currentUser.id).single();
+  if (profile && profile.banned) {
+    await supabase.auth.signOut();
+    currentUser = null;
+    toast('⛔ Usuario baneado');
+    return;
+  }
+  toast(`Bienvenido ${email}`);
+  closeAuthModal();
+  updateUI();
+}
+
+async function logout() {
+  await supabase.auth.signOut();
+  currentUser = null;
+  cart = [];
+  localStorage.removeItem('tem_cart');
+  updateUI();
+  toast('Sesión cerrada');
+}
+
+// ========== PUBLICAR PRODUCTO ==========
+function handleImgSelect(input) {
+  tempImageFile = input.files[0];
+  document.getElementById('img-name').textContent = tempImageFile ? tempImageFile.name : 'Click para seleccionar imagen';
+}
+
+async function submitSellForm() {
+  if (!currentUser) { toast('Debes iniciar sesión para publicar'); openAuthModal(); return; }
+  const name = document.getElementById('sell-name').value.trim();
+  const cat = document.getElementById('sell-cat').value;
+  const price = parseFloat(document.getElementById('sell-price').value);
+  const cond = document.getElementById('sell-condition').value;
+  const desc = document.getElementById('sell-desc').value.trim();
+  const contact = document.getElementById('sell-contact').value.trim();
+  const type = document.getElementById('sell-type').value;
+  if (!name || !cat || !price || !cond || !type) { toast('⚠️ Completa todos los campos obligatorios.'); return; }
+  
+  let imageUrl = null;
+  if (tempImageFile) {
+    const fileExt = tempImageFile.name.split('.').pop();
+    const fileName = `${Date.now()}.${fileExt}`;
+    const { error: uploadError } = await supabase.storage.from('product-images').upload(`public/${fileName}`, tempImageFile);
+    if (uploadError) { toast('Error al subir la imagen'); return; }
+    const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(`public/${fileName}`);
+    imageUrl = urlData.publicUrl;
+  }
+  
+  const { error } = await supabase.from('pending_products').insert([{
+    name, cat, price, condition: cond, description: desc, contact, type,
+    image_url: imageUrl,
+    seller_name: currentUser.email,
+    submitted_at: new Date().toISOString()
+  }]);
+  if (error) { toast('Error al enviar'); return; }
+  toast('✅ ¡Enviado! El administrador revisará tu artículo pronto.');
+  document.getElementById('sell-name').value = '';
+  document.getElementById('sell-cat').value = '';
+  document.getElementById('sell-price').value = '';
+  document.getElementById('sell-condition').value = '';
+  document.getElementById('sell-desc').value = '';
+  document.getElementById('sell-contact').value = '';
+  document.getElementById('sell-type').value = '';
+  document.getElementById('img-name').textContent = 'Click para seleccionar imagen';
+  tempImageFile = null;
+  if (adminLogged) fetchPending();
+}
+
+// ========== ADMINISTRACIÓN ==========
+let adminLogged = false;
+function openAdmin() { document.getElementById('adm-overlay').classList.add('open'); }
+function closeAdmin() { document.getElementById('adm-overlay').classList.remove('open'); }
+async function verifyAdmin() {
+  const pass = document.getElementById('adm-pass').value;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { toast('Inicia sesión como admin'); return; }
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+  if (profile && profile.role === 'admin' && pass === 'admin123') {
+    adminLogged = true;
+    document.getElementById('adm-login').style.display = 'none';
+    document.getElementById('adm-main').style.display = 'block';
+    await fetchUsers();
+    await fetchPending();
+    await fetchProducts();
+    renderAdminProducts();
+  } else {
+    document.getElementById('adm-err').style.display = 'block';
+  }
+}
+async function fetchUsers() {
+  const { data, error } = await supabase.from('profiles').select('*');
+  if (!error) renderUsersList(data);
+}
+function renderUsersList(users) {
+  const container = document.getElementById('users-list');
+  const nonAdmin = users.filter(u => u.role !== 'admin');
+  if (!nonAdmin.length) { container.innerHTML = '<div class="empty-state"><div class="es-icon">👥</div><p>No hay usuarios registrados.</p></div>'; return; }
+  container.innerHTML = nonAdmin.map(u => `
+    <div class="user-card">
+      <div class="user-info">
+        <div class="user-name">${u.username || u.email}</div>
+        <div class="user-meta">📧 ${u.email}<br>🆔 ID: ${u.id}<br>📅 ${new Date(u.created_at).toLocaleDateString()}<br>${u.banned ? '⛔ Baneado' : '✅ Activo'}</div>
+      </div>
+      <div class="user-actions">
+        <button class="btn-ban" onclick="toggleBanUser('${u.id}')">${u.banned ? 'Desbanear' : 'Banear'}</button>
+        <button class="btn-delete-user" onclick="deleteUser('${u.id}')">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+async function toggleBanUser(userId) {
+  const { data: profile } = await supabase.from('profiles').select('banned').eq('id', userId).single();
+  await supabase.from('profiles').update({ banned: !profile.banned }).eq('id', userId);
+  if (currentUser && currentUser.id === userId && !profile.banned) logout();
+  fetchUsers();
+  toast('Estado cambiado');
+}
+async function deleteUser(userId) {
+  if (!confirm('¿Eliminar usuario y todos sus productos?')) return;
+  await supabase.from('profiles').delete().eq('id', userId);
+  await supabase.from('products').delete().eq('seller_id', userId);
+  await supabase.from('pending_products').delete().eq('seller_id', userId);
+  fetchUsers();
+  fetchProducts();
+  toast('Usuario eliminado');
+}
+function renderAdminPending() {
+  const c = document.getElementById('pending-list');
+  const badge = document.getElementById('pending-count-badge');
+  badge.textContent = pendingProducts.length ? `(${pendingProducts.length})` : '';
+  if (!pendingProducts.length) { c.innerHTML = '<div class="empty-state"><div class="es-icon">📭</div><p>No hay publicaciones pendientes.</p></div>'; return; }
+  c.innerHTML = pendingProducts.map(p => `
+    <div class="pending-card">
+      <div style="font-size:2rem;">${p.image_url ? '🖼️' : '📦'}</div>
+      <div class="pc-info">
+        <span class="pc-badge">${p.type || 'Venta'}</span>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-meta">
+          💰 $${p.price} CUP &nbsp;|&nbsp; 📦 ${p.cat} &nbsp;|&nbsp; ⭐ ${p.condition}<br>
+          ${p.description ? `📝 ${p.description.slice(0,80)}...<br>` : ''}
+          👤 Vendedor: ${p.seller_name || p.contact || 'Anónimo'}<br>
+          🕐 ${new Date(p.submitted_at).toLocaleString()}
+        </div>
+      </div>
+      <div class="pc-actions">
+        <button class="btn-approve" onclick="approvePending(${p.id})">✓ Aprobar</button>
+        <button class="btn-reject" onclick="rejectPending(${p.id})">✕ Rechazar</button>
+      </div>
+    </div>
+  `).join('');
+}
+async function approvePending(id) {
+  const p = pendingProducts.find(x => x.id === id);
+  if (!p) return;
+  const { error } = await supabase.from('products').insert([{
+    name: p.name, cat: p.cat, price: p.price, old_price: 0,
+    icon: p.image_url || '📦', description: p.description, condition: p.condition,
+    image_url: p.image_url, seller_name: p.seller_name, status: 'disponible'
+  }]);
+  if (!error) {
+    await supabase.from('pending_products').delete().eq('id', id);
+    await fetchPending();
+    await fetchProducts();
+    toast('✅ Producto aprobado y publicado.');
+  }
+}
+async function rejectPending(id) {
+  await supabase.from('pending_products').delete().eq('id', id);
+  await fetchPending();
+  toast('🗑 Publicación rechazada.');
+}
+function renderAdminProducts() {
+  const c = document.getElementById('active-list');
+  if (!products.length) { c.innerHTML = '<div class="empty-state"><div class="es-icon">📦</div><p>No hay productos.</p></div>'; return; }
+  c.innerHTML = products.map(p => `
+    <div class="active-item">
+      <div class="ai-icon">${p.image_url ? `<img src="${p.image_url}" width="40" height="40">` : (p.icon || '📦')}</div>
+      <div class="ai-info">
+        <div class="ai-name">${p.name}</div>
+        <div class="ai-cat">${p.cat}</div>
+        <div class="ai-price">$${p.price} CUP</div>
+      </div>
+      <button class="btn-delete" onclick="deleteProductAdmin(${p.id})">🗑 Eliminar</button>
+    </div>
+  `).join('');
+}
+async function deleteProductAdmin(id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  await supabase.from('products').delete().eq('id', id);
+  await fetchProducts();
+  toast('Producto eliminado');
+}
+async function adminAddProduct() {
+  const name = document.getElementById('ap-name').value.trim();
+  const price = parseFloat(document.getElementById('ap-price').value);
+  const cat = document.getElementById('ap-cat').value;
+  const cond = document.getElementById('ap-cond').value;
+  const desc = document.getElementById('ap-desc').value.trim();
+  const icon = document.getElementById('ap-icon').value.trim();
+  const old = parseFloat(document.getElementById('ap-old').value) || 0;
+  if (!name || !price || !cat) { toast('⚠️ Nombre, precio y categoría son obligatorios.'); return; }
+  const { error } = await supabase.from('products').insert([{
+    name, price, old_price: old, cat, condition: cond, description: desc,
+    icon: icon || '📦', image_url: icon && icon.startsWith('http') ? icon : null, status: 'disponible'
+  }]);
+  if (!error) {
+    await fetchProducts();
+    toast('✅ Producto publicado.');
+    document.getElementById('ap-name').value = '';
+    document.getElementById('ap-price').value = '';
+    document.getElementById('ap-desc').value = '';
+    document.getElementById('ap-icon').value = '';
+    document.getElementById('ap-old').value = '';
+    document.getElementById('ap-cat').value = '';
+  }
+}
+
+// ========== CATÁLOGO Y FILTROS ==========
+const CAT_ICONS = { joyeria:'💍', electronica:'📱', ropa:'👗', hogar:'🏠', otros:'📦' };
+const condStars = { 'Como nuevo':'★★★★★','Muy bueno':'★★★★☆','Bueno':'★★★☆☆','Aceptable':'★★☆☆☆' };
+function renderProducts(list) {
+  const g = document.getElementById('products-grid');
+  if (!list.length) { g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text2);">No hay productos en esta categoría.</div>'; return; }
+  g.innerHTML = list.map(p => `
+    <div class="product-card">
+      <div class="prod-img" onclick="openProductModal(${p.id})">
+        ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : (p.icon || CAT_ICONS[p.cat] || '📦')}
+        <div class="prod-img-overlay"><button class="prod-quick-add" onclick="event.stopPropagation();addToCart(${p.id})">Ver detalles</button></div>
+        <span class="prod-status status-${p.status || 'disponible'}">${p.status==='oferta'?'Oferta':p.status==='reservado'?'Reservado':'Disponible'}</span>
+        <button class="prod-wish" onclick="event.stopPropagation();toggleWish(this)" title="Favorito">🤍</button>
+      </div>
+      <div class="prod-info">
+        <div class="prod-cat">${p.cat}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-condition"><span class="cond-star">${condStars[p.condition] || '★★★☆☆'}</span><span class="cond-label">${p.condition || 'Bueno'}</span></div>
+        <div class="prod-desc">${(p.description || '').slice(0,80)}${(p.description || '').length > 80 ? '...' : ''}</div>
+        <div class="prod-footer">
+          <div>${p.old_price ? `<span class="prod-old">$${p.old_price} CUP</span>` : ''}<span class="prod-price">$${p.price} CUP</span></div>
+          <button class="btn-add" onclick="addToCart(${p.id})" title="Añadir al carrito">🛒</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  applyFilters();
+}
+function searchProducts() { applyFilters(); }
+function applyFilters() {
+  let list = products;
+  if (currentCat !== 'todos') list = list.filter(p => p.cat === currentCat);
+  const q = document.getElementById('search-input').value.toLowerCase();
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
+  renderProducts(list);
+}
+function applyFiltersGetList() {
+  let list = products;
+  if (currentCat !== 'todos') list = list.filter(p => p.cat === currentCat);
+  const q = document.getElementById('search-input')?.value.toLowerCase() || '';
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
+  return list;
+}
+function toggleWish(btn) { btn.classList.toggle('active'); btn.textContent = btn.classList.contains('active') ? '❤️' : '🤍'; toast(btn.classList.contains('active') ? '💛 Agregado a favoritos' : 'Eliminado de favoritos'); }
+
+// ========== CARRITO ==========
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const ex = cart.find(x => x.id === id);
+  if (ex) ex.qty = (ex.qty || 1) + 1;
+  else cart.push({ ...p, qty: 1, price: p.price, name: p.name, icon: p.icon, image_url: p.image_url, cat: p.cat });
+  localStorage.setItem('tem_cart', JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+  toast(`✅ "${p.name}" añadido al carrito`);
+}
+function removeFromCart(id) { cart = cart.filter(x => x.id !== id); localStorage.setItem('tem_cart', JSON.stringify(cart)); renderCart(); updateCartBadge(); }
+function changeQty(id, delta) {
+  const i = cart.find(x => x.id === id);
+  if (!i) return;
+  i.qty = (i.qty || 1) + delta;
+  if (i.qty <= 0) removeFromCart(id);
+  else { localStorage.setItem('tem_cart', JSON.stringify(cart)); renderCart(); }
+}
+function updateCartBadge() {
+  const n = cart.reduce((a, x) => a + (x.qty || 1), 0);
+  const b = document.getElementById('cart-badge');
+  b.textContent = n; b.style.display = n ? 'flex' : 'none';
+}
+function renderCart() {
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+  if (!cart.length) { body.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Tu carrito está vacío.<br>Agrega productos del catálogo.</p></div>`; foot.style.display = 'none'; return; }
+  body.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <div class="ci-img">${i.image_url ? `<img src="${i.image_url}">` : (i.icon || CAT_ICONS[i.cat] || '📦')}</div>
+      <div class="ci-info">
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">$${i.price} CUP</div>
+        <div class="ci-qty"><button onclick="changeQty(${i.id},-1)">−</button><span>${i.qty || 1}</span><button onclick="changeQty(${i.id},1)">+</button></div>
+        <button class="ci-remove" onclick="removeFromCart(${i.id})">🗑 Quitar</button>
+      </div>
+    </div>
+  `).join('');
+  const total = cart.reduce((a, x) => a + x.price * (x.qty || 1), 0);
+  document.getElementById('cart-total').textContent = `$${total.toFixed(2)} CUP`;
+  foot.style.display = 'block';
+}
+function openCart() { document.getElementById('cart-overlay').classList.add('open'); renderCart(); }
+function closeCart() { document.getElementById('cart-overlay').classList.remove('open'); }
+function handleCartOverlayClick(e) { if (e.target === e.currentTarget) closeCart(); }
+function checkout() {
+  if (!cart.length) return;
+  const lines = cart.map(i => `• ${i.name} x${i.qty || 1} — $${i.price} CUP`).join('%0A');
+  const total = cart.reduce((a, x) => a + x.price * (x.qty || 1), 0);
+  const msg = `Hola! Quiero comprar los siguientes artículos de Tu Empeño Meneses:%0A%0A${lines}%0A%0ATotal estimado: $${total.toFixed(2)} CUP%0A%0A¿Cómo coordinamos?`;
+  window.open(`https://wa.me/5355483286?text=${msg}`, '_blank');
+}
+
+// ========== PRODUCT MODAL ==========
+function openProductModal(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-img">${p.image_url ? `<img src="${p.image_url}">` : (p.icon || CAT_ICONS[p.cat] || '📦')}</div>
+    <div class="modal-body">
+      <div class="modal-cat">${p.cat}</div>
+      <div class="modal-name">${p.name}</div>
+      <p class="modal-desc">${p.description || 'Sin descripción.'}</p>
+      <div class="modal-price-row"><span class="modal-price">$${p.price} CUP</span>${p.old_price ? `<span class="modal-old">$${p.old_price} CUP</span>` : ''}</div>
+      <div class="modal-details">
+        <div class="detail-item"><div class="detail-label">Condición</div><div class="detail-val">${p.condition || '—'}</div></div>
+        <div class="detail-item"><div class="detail-label">Categoría</div><div class="detail-val">${p.cat}</div></div>
+        <div class="detail-item"><div class="detail-label">Estado</div><div class="detail-val">${p.status === 'oferta' ? 'En oferta' : p.status === 'reservado' ? 'Reservado' : 'Disponible'}</div></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="addToCart(${p.id});closeModal();">🛒 Agregar al carrito</button>
+        <a href="https://wa.me/5355483286?text=Hola!%20Me%20interesa%20el%20artículo:%20${encodeURIComponent(p.name)}%20($${p.price}%20CUP).%20¿Está%20disponible?" target="_blank" class="btn-outline">💬 Preguntar</a>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function handleModalClick(e) { if (e.target === e.currentTarget) closeModal(); }
+
+// ========== FAQ ==========
+const faqs = [
+  { q: '¿Cómo funciona el empeño?', a: 'Traes tu artículo de valor, lo evaluamos y te damos dinero en efectivo. Tienes un plazo acordado para recuperar tu bien pagando el monto más un pequeño interés.' },
+  { q: '¿Qué artículos aceptan para vender?', a: 'Aceptamos joyas, electrónicos, ropa en buen estado, artículos del hogar, relojes, accesorios y más.' },
+  { q: '¿Cómo sé que los productos son auténticos?', a: 'Todos nuestros productos pasan por una revisión antes de publicarse.' },
+  { q: '¿Hacen entregas a domicilio?', a: 'Sí, realizamos entregas dentro de Meneses y municipios cercanos. Coordina por WhatsApp.' },
+  { q: '¿Puedo reservar un producto?', a: 'Sí. Escríbenos por WhatsApp y podemos reservar el artículo por hasta 24 horas.' },
+  { q: '¿Qué pasa si mi publicación no es aprobada?', a: 'Te contactaremos por WhatsApp para indicarte el motivo y darte la oportunidad de corregir la información.' }
+];
+function renderFaq() {
+  const c = document.getElementById('faq-container');
+  c.innerHTML = faqs.map((f, i) => `
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">${f.q}<span class="faq-arr">▼</span></button>
+      <div class="faq-a"><div class="faq-a-inner">${f.a}</div></div>
+    </div>
+  `).join('');
+}
+function toggleFaq(btn) {
+  const a = btn.nextElementSibling; const open = a.classList.contains('open');
+  document.querySelectorAll('.faq-a.open').forEach(x => x.classList.remove('open'));
+  document.querySelectorAll('.faq-q.open').forEach(x => x.classList.remove('open'));
+  if (!open) { a.classList.add('open'); btn.classList.add('open'); }
+}
+
+// ========== NAVEGACIÓN Y ANIMACIONES ==========
+function toggleMobile() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobile() { document.getElementById('mobile-menu').classList.remove('open'); }
+function openAuthModal() { document.getElementById('authModal').classList.add('open'); showRegister(); }
+function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+function showRegister() {
+  document.getElementById('authModalContent').innerHTML = `
+    <h3>Registro de usuario</h3>
+    <input type="text" id="regUser" placeholder="Usuario *" class="form-control" style="margin-bottom:12px;">
+    <input type="email" id="regEmail" placeholder="Email *" class="form-control" style="margin-bottom:12px;">
+    <input type="password" id="regPass" placeholder="Contraseña *" class="form-control" style="margin-bottom:12px;">
+    <button class="btn-primary btn-block" onclick="register()" style="width:100%;">Registrarse</button>
+    <p style="margin:12px 0;text-align:center;">¿Ya tienes cuenta? <a href="#" onclick="showLogin(); return false;">Inicia sesión</a></p>
+  `;
+}
+function showLogin() {
+  document.getElementById('authModalContent').innerHTML = `
+    <h3>Iniciar sesión</h3>
+    <input type="text" id="loginUser" placeholder="Email" class="form-control" style="margin-bottom:12px;">
+    <input type="password" id="loginPass" placeholder="Contraseña" class="form-control" style="margin-bottom:12px;">
+    <button class="btn-primary btn-block" onclick="login()" style="width:100%;">Entrar</button>
+    <p style="margin:12px 0;text-align:center;"><a href="#" onclick="showRegister(); return false;">Crear cuenta nueva</a></p>
+  `;
+}
+function updateUI() {
+  const authBtn = document.getElementById('authBtn');
+  if (currentUser) {
+    authBtn.innerHTML = `👤 ${currentUser.email.split('@')[0]}`;
+    authBtn.onclick = () => {
+      document.getElementById('authModalContent').innerHTML = `
+        <h3>Mi perfil</h3>
+        <p><strong>Email:</strong> ${currentUser.email}</p>
+        <button class="btn-outline" onclick="logout()" style="width:100%;margin-top:16px;">Cerrar sesión</button>
+      `;
+      document.getElementById('authModal').classList.add('open');
+    };
+  } else {
+    authBtn.innerHTML = `👤 Mi cuenta`;
+    authBtn.onclick = () => openAuthModal();
+  }
+  updateCartBadge();
+}
+function scrollToSell() { document.getElementById('vender').scrollIntoView({ behavior: 'smooth' }); }
+
+// ========== INICIALIZACIÓN ==========
+window.addEventListener('DOMContentLoaded', async () => {
+  await loadSession();
+  await fetchProducts();
+  subscribeToProducts();
+  renderFaq();
+  updateCartBadge();
+  const obsAnim = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; } }); }, { threshold: 0.1 });
+  document.querySelectorAll('.service-card,.step,.testi-card').forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(24px)'; el.style.transition = 'opacity 0.6s,transform 0.6s'; obsAnim.observe(el); });
+  const heroObs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) { const countEl = document.getElementById('count-products'); if (countEl) { let start=0, step=products.length/60; const timer=setInterval(()=>{ start+=step; if(start>=products.length){ countEl.textContent=products.length; clearInterval(timer); } else countEl.textContent=Math.floor(start); },1500/60); } heroObs.disconnect(); } }); }, { threshold: 0.3 });
+  heroObs.observe(document.querySelector('.hero'));
+});
+function admTab(id, el) {
+  document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (el) el.classList.add('active');
+  if (id === 'tab-users') fetchUsers();
+  if (id === 'tab-pending') fetchPending();
+  if (id === 'tab-products') renderAdminProducts();
+}
+</script>
+</body>
+</html>
